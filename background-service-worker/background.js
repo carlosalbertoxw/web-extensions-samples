@@ -32,13 +32,14 @@ chrome.tabs.onCreated.addListener(() => {
 // A read followed by a write is not atomic. Opening several tabs at once (for
 // example restoring a window) delivers the events faster than storage responds,
 // so two handlers could read the same value and one increment would be lost.
-// Chaining every update on a single promise serializes them inside this worker.
+// Chaining every update on a single promise serializes them inside this worker,
+// and the catch() keeps one failed write from blocking the ones queued after it.
 let pending = Promise.resolve();
 
 function incrementTabsOpened() {
   pending = pending.then(async () => {
     const { tabsOpened = 0 } = await chrome.storage.local.get("tabsOpened");
     await chrome.storage.local.set({ tabsOpened: tabsOpened + 1 });
-  });
+  }).catch((error) => console.error(error));
   return pending;
 }

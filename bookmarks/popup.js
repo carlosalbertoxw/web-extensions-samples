@@ -11,7 +11,8 @@ const list = document.getElementById("list");
 document.getElementById("add").addEventListener("click", async () => {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
 
-  // Chrome refuses to bookmark its own internal pages.
+  // This example only bookmarks websites. tab.url is also undefined on pages the
+  // extension has no access to.
   if (!tab.url || !/^https?:/.test(tab.url)) {
     status.textContent = "Open a normal website to bookmark it.";
     return;
@@ -24,8 +25,8 @@ document.getElementById("add").addEventListener("click", async () => {
       title: tab.title || tab.url,
       url: tab.url,
     });
+    // No refresh() here: the onCreated listener below updates the list.
     status.textContent = "Bookmarked in Other bookmarks.";
-    refresh();
   } catch (error) {
     status.textContent = "Could not create the bookmark.";
     console.error(error);
@@ -43,13 +44,16 @@ async function refresh() {
   }
 
   for (const bookmark of recent) {
-    const entry = document.createElement("li");
-    entry.textContent = bookmark.title || bookmark.url;
-    entry.title = bookmark.url;
-    entry.addEventListener("click", () => {
+    // A real <button>, unlike a clickable <li>, can be reached with the keyboard.
+    const button = document.createElement("button");
+    button.textContent = bookmark.title || bookmark.url;
+    button.title = bookmark.url;
+    button.addEventListener("click", () => {
       chrome.tabs.create({ url: bookmark.url });
       window.close();
     });
+    const entry = document.createElement("li");
+    entry.append(button);
     list.append(entry);
   }
 }

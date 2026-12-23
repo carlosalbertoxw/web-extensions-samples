@@ -3,7 +3,7 @@
   "name": "Custom notification",
   "version": "1.0.0",
   "description": "Show a custom notification in an extension window instead of a native one.",
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "124",
   "background": {
     "service_worker": "background.js"
   },

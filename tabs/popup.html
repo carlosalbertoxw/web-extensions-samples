@@ -23,25 +23,31 @@
       overflow-y: auto;
     }
 
-    li {
-      padding: 6px 8px;
-      border-bottom: 1px solid #eee;
-      cursor: pointer;
-      font-size: 13px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    li:hover {
-      background-color: #e8f0fe;
-    }
-
     button {
       width: 100%;
       margin-top: 10px;
       padding: 8px;
       cursor: pointer;
+    }
+
+    li {
+      border-bottom: 1px solid #eee;
+    }
+
+    li button {
+      margin: 0;
+      padding: 6px 8px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    li button:hover {
+      background-color: #e8f0fe;
     }
   </style>
 </head>

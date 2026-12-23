@@ -3,7 +3,7 @@
   "name": "Web request blocking",
   "version": "1.0.0",
   "description": "Block or redirect network requests with declarativeNetRequest.",
-  "minimum_chrome_version": "101",
+  "minimum_chrome_version": "124",
   "permissions": [
     "declarativeNetRequest"
   ],

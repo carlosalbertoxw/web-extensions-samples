@@ -1,5 +1,7 @@
-// An extension can call external HTTP APIs with the standard fetch(). The API's
-// domain must be listed under "host_permissions" in the manifest.
+// An extension can call external HTTP APIs with the standard fetch(). Listing the
+// API's domain under "host_permissions" in the manifest lets the request through
+// even when the server sends no CORS headers; without it, the usual CORS rules of
+// any web page apply.
 
 const REQUEST_TIMEOUT_MS = 8000;
 

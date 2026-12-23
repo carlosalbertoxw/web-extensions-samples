@@ -3,7 +3,7 @@
   "name": "Long-lived ports",
   "version": "1.0.0",
   "description": "Keep an open channel with the service worker using chrome.runtime.connect.",
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "124",
   "background": {
     "service_worker": "background.js"
   },

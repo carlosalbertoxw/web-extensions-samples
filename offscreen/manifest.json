@@ -3,7 +3,7 @@
   "name": "Offscreen document",
   "version": "1.0.0",
   "description": "Use DOM APIs from the service worker through an offscreen document.",
-  "minimum_chrome_version": "116",
+  "minimum_chrome_version": "124",
   "permissions": [
     "offscreen"
   ],

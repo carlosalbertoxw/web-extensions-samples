@@ -7,14 +7,17 @@ async function listTabs() {
   const tabs = await chrome.tabs.query({ currentWindow: true });
 
   for (const tab of tabs) {
-    const item = document.createElement("li");
-    item.textContent = tab.title || tab.url;
-    item.title = tab.url;
-    item.addEventListener("click", async () => {
+    // A real <button>, unlike a clickable <li>, can be reached with the keyboard.
+    const button = document.createElement("button");
+    button.textContent = tab.title || tab.url;
+    button.title = tab.url;
+    button.addEventListener("click", async () => {
       // Activate (focus) the clicked tab.
       await chrome.tabs.update(tab.id, { active: true });
       window.close();
     });
+    const item = document.createElement("li");
+    item.append(button);
     tabList.append(item);
   }
 }

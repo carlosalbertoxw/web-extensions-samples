@@ -23,15 +23,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 });
 
-// Several requests can overlap (two quick clicks). The document is closed only
-// when the last one finishes, so no request loses it halfway through.
-let inFlight = 0;
-
+// Kept simple on purpose: it handles one request at a time, which is all the popup
+// can send because it disables its button while waiting. An extension with
+// overlapping requests must also make sure it neither creates the document twice
+// nor closes it while another request is still using it.
 async function parseHtml(html) {
-  inFlight += 1;
-  try {
-    await ensureOffscreenDocument();
+  // A document can be left over if the worker was stopped halfway through.
+  const existing = await chrome.runtime.getContexts({
+    contextTypes: ["OFFSCREEN_DOCUMENT"],
+  });
+  if (existing.length === 0) {
+    await chrome.offscreen.createDocument({
+      url: OFFSCREEN_PATH,
+      reasons: [chrome.offscreen.Reason.DOM_PARSER],
+      justification: "Parse an HTML string with DOMParser, which the worker lacks.",
+    });
+  }
 
+  try {
     // The message is broadcast to every extension context, so the offscreen
     // document filters on `target` and the listener above ignores it in turn.
     return await chrome.runtime.sendMessage({
@@ -40,42 +49,7 @@ async function parseHtml(html) {
       html,
     });
   } finally {
-    inFlight -= 1;
-    // Close it again: an open offscreen document keeps the worker alive and
-    // consumes memory for as long as it exists.
-    if (inFlight === 0) {
-      await chrome.offscreen.closeDocument().catch(() => {
-        // Nothing to close if creating it had failed.
-      });
-    }
-  }
-}
-
-// Creating a document that already exists throws, and two calls arriving at
-// once would both see "none open", so the check and the creation are guarded.
-let creating = null;
-
-async function ensureOffscreenDocument() {
-  const existing = await chrome.runtime.getContexts({
-    contextTypes: ["OFFSCREEN_DOCUMENT"],
-  });
-  if (existing.length > 0) {
-    return;
-  }
-
-  if (creating) {
-    await creating;
-    return;
-  }
-
-  creating = chrome.offscreen.createDocument({
-    url: OFFSCREEN_PATH,
-    reasons: [chrome.offscreen.Reason.DOM_PARSER],
-    justification: "Parse an HTML string with DOMParser, which the worker lacks.",
-  });
-  try {
-    await creating;
-  } finally {
-    creating = null;
+    // An open document consumes memory for as long as it exists.
+    await chrome.offscreen.closeDocument();
   }
 }

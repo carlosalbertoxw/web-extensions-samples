@@ -10,6 +10,7 @@ const WINDOW_HEIGHT = 150;
 const VISIBLE_FOR_MS = 5000;
 
 let notificationWindowId = null;
+let closeTimer = null;
 
 chrome.runtime.onMessage.addListener((message) => {
   if (message.action === "showCustomNotification") {
@@ -41,10 +42,14 @@ async function showCustomNotification() {
   // A short setTimeout is safe here because the worker is only suspended after
   // about 30 seconds of inactivity. For longer delays use chrome.alarms, which
   // wakes the worker back up (see the "alarms" example).
-  setTimeout(closeCustomNotification, VISIBLE_FOR_MS);
+  closeTimer = setTimeout(closeCustomNotification, VISIBLE_FOR_MS);
 }
 
 async function closeCustomNotification() {
+  // Without this, the timer of a notification that was replaced would still fire
+  // and close the new one early.
+  clearTimeout(closeTimer);
+
   if (notificationWindowId === null) {
     return;
   }

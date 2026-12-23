@@ -10,7 +10,7 @@
 //      background.scripts, and it requires browser_specific_settings.gecko.id.
 //      The manifest in this folder declares both keys: each browser reads the
 //      one it understands and ignores the other. Chrome only accepts the pair
-//      since version 121, which is why the manifest asks for it.
+//      since version 121.
 //
 // For a larger codebase that also targets older engines, Mozilla's
 // webextension-polyfill covers the remaining gaps. It is not used here so the

@@ -21,24 +21,36 @@
 
   // Highlight every link on the page so the user can see the DOM being modified.
   let highlighted = false;
-  document.getElementById("cs-highlight").addEventListener("click", () => {
-    highlighted = !highlighted;
+  function setHighlighted(value) {
+    highlighted = value;
     document.querySelectorAll("a").forEach((link) => {
       link.classList.toggle("cs-sample-highlight", highlighted);
     });
-  });
+  }
 
   // Invert the page colors as a quick "dark mode" demonstration. The filter is
   // applied to the root element, so it would invert this bar too; the
   // "cs-sample-inverted" class applies the opposite filter to cancel it out.
   let dark = false;
-  document.getElementById("cs-darkmode").addEventListener("click", () => {
-    dark = !dark;
+  function setDark(value) {
+    dark = value;
     document.documentElement.style.filter = dark ? "invert(1) hue-rotate(180deg)" : "";
     bar.classList.toggle("cs-sample-inverted", dark);
+  }
+
+  document.getElementById("cs-highlight").addEventListener("click", () => {
+    setHighlighted(!highlighted);
   });
 
+  document.getElementById("cs-darkmode").addEventListener("click", () => {
+    setDark(!dark);
+  });
+
+  // Undo every change before leaving: once the bar is gone, the user would have
+  // no button left to do it.
   document.getElementById("cs-close").addEventListener("click", () => {
+    setHighlighted(false);
+    setDark(false);
     bar.remove();
   });
 })();

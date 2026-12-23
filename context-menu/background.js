@@ -9,7 +9,8 @@ chrome.runtime.onInstalled.addListener(() => {
     contexts: ["selection"],
   });
 
-  // Shown when right-clicking anywhere on the page.
+  // Shown when right-clicking the page itself. Links, images and selected text
+  // have contexts of their own, so it does not appear over them.
   chrome.contextMenus.create({
     id: "sayHello",
     title: "Say hello from the extension",

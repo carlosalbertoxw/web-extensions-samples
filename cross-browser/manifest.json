@@ -3,11 +3,16 @@
   "name": "Cross-browser",
   "version": "1.0.0",
   "description": "One codebase that runs on Chrome, Opera and Firefox.",
-  "minimum_chrome_version": "121",
+  "minimum_chrome_version": "124",
   "browser_specific_settings": {
     "gecko": {
       "id": "cross-browser@web-extensions-samples",
-      "strict_min_version": "121.0"
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "permissions": [

@@ -35,6 +35,9 @@ chrome.action.onClicked.addListener(async (tab) => {
 
 // A tab-specific badge only resets when the tab closes, but the injected style
 // is gone as soon as the tab loads a new page. Clear the badge to match.
+//
+// Known limit: single-page sites that navigate with history.pushState also report
+// "loading" without reloading, so there the badge clears while the style stays.
 chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
   if (changeInfo.status === "loading") {
     chrome.action.setBadgeText({ tabId, text: "" });

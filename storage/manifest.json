@@ -3,7 +3,7 @@
   "name": "Storage",
   "version": "1.0.0",
   "description": "Save data persistently with chrome.storage.local.",
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "124",
   "permissions": [
     "storage"
   ],

@@ -3,8 +3,6 @@
 // (Persisting values is covered in depth by the "storage" example; here we just
 // keep a couple of preferences with chrome.storage.sync.)
 
-const DEFAULTS = { theme: "light", notifications: false };
-
 const theme = document.getElementById("theme");
 const notifications = document.getElementById("notifications");
 const status = document.getElementById("status");
@@ -12,7 +10,7 @@ const status = document.getElementById("status");
 // Load saved settings when the page opens. The script sits at the end of
 // <body>, so every element above already exists.
 async function loadOptions() {
-  const items = await chrome.storage.sync.get(DEFAULTS);
+  const items = await chrome.storage.sync.get(DEFAULTS); // From defaults.js.
   theme.value = items.theme;
   notifications.checked = items.notifications;
 }

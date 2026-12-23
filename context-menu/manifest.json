@@ -3,7 +3,7 @@
   "name": "Context menu",
   "version": "1.0.0",
   "description": "Adds options to the right-click context menu.",
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "124",
   "permissions": [
     "contextMenus",
     "notifications"

@@ -12,7 +12,11 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
   }
 }
 
+// The page must declare the language its text is really in, which is not always
+// the browser's: a French browser falls back to English here. Each messages.json
+// therefore names its own language under the "lang" key.
+document.documentElement.lang = chrome.i18n.getMessage("lang");
+
 // getUILanguage reports the language the browser UI is running in, which is the
 // one used to pick the _locales folder.
-document.documentElement.lang = chrome.i18n.getUILanguage();
 document.getElementById("language").textContent = chrome.i18n.getUILanguage();

@@ -1,4 +1,8 @@
 {
+  "lang": {
+    "message": "en",
+    "description": "Language code of this file, used as the page's lang attribute."
+  },
   "extName": {
     "message": "Internationalization",
     "description": "The name of the extension."

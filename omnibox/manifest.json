@@ -3,7 +3,7 @@
   "name": "Omnibox",
   "version": "1.0.0",
   "description": "Add a keyword to the address bar with chrome.omnibox.",
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "124",
   "background": {
     "service_worker": "background.js"
   },

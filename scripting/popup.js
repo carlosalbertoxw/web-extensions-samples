@@ -65,8 +65,9 @@ document.getElementById("toggleCss").addEventListener("click", async () => {
   }
 });
 
-// These functions' bodies are what actually run inside the page, in the page's
-// own context. They must be self-contained.
+// These functions' bodies are what actually run inside the page. By default that
+// is an "isolated world": they share the page's DOM, but not its JavaScript
+// variables. They must be self-contained.
 function countElements(selector) {
   return document.querySelectorAll(selector).length;
 }

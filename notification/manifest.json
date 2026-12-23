@@ -3,7 +3,7 @@
   "name": "Notification",
   "version": "1.0.0",
   "description": "Show a native system notification with chrome.notifications.",
-  "minimum_chrome_version": "88",
+  "minimum_chrome_version": "124",
   "permissions": [
     "notifications"
   ],
