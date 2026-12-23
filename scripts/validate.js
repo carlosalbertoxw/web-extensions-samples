@@ -3,7 +3,8 @@
 // Checks that each manifest.json parses, that every file it references exists,
 // that the HTML pages only load scripts/styles that are present, that every
 // JavaScript file is non-empty and free of syntax errors, and that APIs which
-// depend on a manifest key find it. Run it with: npm run validate
+// depend on a manifest key or a permission find it. Run it with: npm run validate
+// An optional argument names another folder to check, which the tests use.
 "use strict";
 
 const fs = require("fs");
@@ -11,7 +12,7 @@ const path = require("path");
 const vm = require("vm");
 const { spawnSync } = require("child_process");
 
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(process.argv[2] ?? path.join(__dirname, ".."));
 const errors = [];
 const warnings = [];
 let checkedFiles = 0;
@@ -22,6 +23,16 @@ function fail(example, message) {
 
 function warn(example, message) {
   warnings.push(`${example}: ${message}`);
+}
+
+// Returns the parsed file, or null after reporting why it could not be read.
+function readJson(example, dir, relative) {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(dir, relative), "utf8"));
+  } catch (error) {
+    fail(example, `${relative} is not valid JSON (${error.message})`);
+    return null;
+  }
 }
 
 // Verifies a path referenced from a manifest or an HTML page really exists.
@@ -40,13 +51,8 @@ function expectFile(example, dir, relative, origin) {
 }
 
 function validateManifest(example, dir) {
-  const manifestPath = path.join(dir, "manifest.json");
-  let manifest;
-
-  try {
-    manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-  } catch (error) {
-    fail(example, `manifest.json is not valid JSON (${error.message})`);
+  const manifest = readJson(example, dir, "manifest.json");
+  if (!manifest) {
     return null;
   }
 
@@ -90,11 +96,7 @@ function validateManifest(example, dir) {
   }
   for (const resource of (manifest.declarative_net_request || {}).rule_resources || []) {
     if (expectFile(example, dir, resource.path, from)) {
-      try {
-        JSON.parse(fs.readFileSync(path.join(dir, resource.path), "utf8"));
-      } catch (error) {
-        fail(example, `${resource.path} is not valid JSON (${error.message})`);
-      }
+      readJson(example, dir, resource.path);
     }
   }
   for (const entry of manifest.web_accessible_resources || []) {
@@ -155,27 +157,27 @@ function validateLocales(example, dir, manifest) {
   if (!manifest || !manifest.default_locale || !fs.existsSync(localesDir)) {
     return;
   }
-  const defaultFile = path.join(localesDir, manifest.default_locale, "messages.json");
-  if (!fs.existsSync(defaultFile)) {
+  const messagesOf = (locale) => `_locales/${locale}/messages.json`;
+  if (!fs.existsSync(path.join(dir, messagesOf(manifest.default_locale)))) {
+    return; // Already reported by validateManifest.
+  }
+  const defaults = readJson(example, dir, messagesOf(manifest.default_locale));
+  if (!defaults) {
     return;
   }
-  const expected = Object.keys(JSON.parse(fs.readFileSync(defaultFile, "utf8")));
 
   for (const locale of fs.readdirSync(localesDir)) {
-    const file = path.join(localesDir, locale, "messages.json");
-    if (locale === manifest.default_locale || !fs.existsSync(file)) {
+    const file = messagesOf(locale);
+    if (locale === manifest.default_locale || !fs.existsSync(path.join(dir, file))) {
       continue;
     }
-    let messages;
-    try {
-      messages = JSON.parse(fs.readFileSync(file, "utf8"));
-    } catch (error) {
-      fail(example, `_locales/${locale}/messages.json is not valid JSON (${error.message})`);
+    const messages = readJson(example, dir, file);
+    if (!messages) {
       continue;
     }
-    for (const key of expected) {
+    for (const key of Object.keys(defaults)) {
       if (!messages[key]) {
-        fail(example, `_locales/${locale}/messages.json is missing the key "${key}"`);
+        fail(example, `${file} is missing the key "${key}"`);
       }
     }
   }
@@ -218,9 +220,36 @@ function validateSyntax(example, dir, files) {
   }
 }
 
+// chrome.<name> is undefined unless the manifest asks for the permission of the
+// same name. APIs that work without one, such as tabs or windows, are left out.
+const APIS_WITH_PERMISSION = [
+  "alarms",
+  "bookmarks",
+  "contextMenus",
+  "declarativeNetRequest",
+  "downloads",
+  "identity",
+  "notifications",
+  "offscreen",
+  "scripting",
+  "sidePanel",
+  "storage",
+];
+
 // Some APIs only exist, or only fire, depending on what the manifest declares.
 function validateApiUsage(example, dir, files, manifest) {
-  const source = files.map((file) => fs.readFileSync(path.join(dir, file), "utf8")).join("\n");
+  const source = files
+    .map((file) => fs.readFileSync(path.join(dir, file), "utf8"))
+    .join("\n")
+    .replace(/^\s*\/\/.*$/gm, ""); // Comments may mention APIs the code never calls.
+
+  const declared = [...(manifest.permissions || []), ...(manifest.optional_permissions || [])];
+  for (const api of APIS_WITH_PERMISSION) {
+    // "api" is the name the cross-browser example gives to the namespace.
+    if (new RegExp(`\\b(chrome|browser|api)\\.${api}\\b`).test(source) && !declared.includes(api)) {
+      fail(example, `uses chrome.${api}, but manifest.json does not declare the "${api}" permission`);
+    }
+  }
 
   if (/chrome\.action\.|openPanelOnActionClick/.test(source) && !manifest.action) {
     fail(example, 'uses chrome.action, but manifest.json has no "action" key');

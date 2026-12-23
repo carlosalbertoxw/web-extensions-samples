@@ -8,6 +8,8 @@
     "node": ">=22"
   },
   "scripts": {
-    "validate": "node scripts/validate.js"
+    "validate": "node scripts/validate.js",
+    "test": "node --test scripts/validate.test.js",
+    "test:browser": "node scripts/browser-test.js"
   }
 }

@@ -4,7 +4,7 @@
 
 This repository contains basic examples of how to implement useful functionalities for the development of web extensions.
 
-Every example folder is a standalone Manifest V3 extension that demonstrates a single feature, with no build step and no dependencies: load the folder and it runs. The only other folders are `scripts/`, which holds the validator, and `.github/`.
+Every example folder is a standalone Manifest V3 extension that demonstrates a single feature, with no build step and no dependencies: load the folder and it runs. The only other folders are `scripts/`, which holds the validator and the tests, and `.github/`.
 
 The structure used in these examples is based on the Chrome for Developers documentation. For further documentation, start with the [Hello World tutorial](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world) and the [API reference](https://developer.chrome.com/docs/extensions/reference/api).
 
@@ -14,31 +14,22 @@ Each folder uses the same file names, so they are easy to compare:
 
 | File | Role |
 | --- | --- |
-| `manifest.json` | Declares the extension, its permissions and the minimum Chrome version its APIs need. |
+| `manifest.json` | Declares the extension, its permissions and the minimum Chrome version. |
 | `background.js` | The service worker: reacts to browser events with no UI of its own. |
 | `popup.html` / `popup.js` | The page shown when clicking the toolbar icon. |
 | `images/` | The 16, 32, 48 and 128 px icons. |
 
 Pages that only some examples have (`options.html`, `sidepanel.html`, `offscreen.html`, `content.js`...) are named after the surface they implement. Every JavaScript file opens with a comment that explains what it shows and why it is written that way.
 
-## Motivation
-
-I have created this repository to store basic examples of useful functionalities for the development of web extensions.
-
-## Technologies
-
-- JavaScript
-- HTML
-- CSS
-
 ## Browser support
 
-The examples target **Chrome, Edge and Opera**, which share the Chromium extension engine. Every API call uses promises, and each `manifest.json` declares the `minimum_chrome_version` its APIs need.
+The examples target **Chrome, Edge and Opera**, which share the Chromium extension engine. Every API call uses promises, and every `manifest.json` declares the same `minimum_chrome_version`, 124, which covers all the APIs used here.
 
 **Firefox is not drop-in compatible.** Its Manifest V3 implementation differs in ways that stop most of these folders from loading as they are:
 
 - `background.service_worker` is ignored; Firefox expects `background.scripts`.
 - `browser_specific_settings.gecko.id` is required.
+- New extensions published on addons.mozilla.org must also declare `data_collection_permissions`.
 - Its own namespace is `browser`. Firefox also defines `chrome` as an alias, so the promise-based calls used here run as they are, but neither name can be used to detect the engine.
 - `chrome.sidePanel` does not exist (Firefox uses `sidebar_action`), and `chrome.offscreen` and `chrome.identity.getProfileUserInfo` have no equivalent.
 
@@ -107,13 +98,20 @@ To load an example in Firefox, open `about:debugging#/runtime/this-firefox` and 
 
 ## Validating the examples
 
-A dependency-free script checks every folder: that each `manifest.json` parses and declares MV3, that every file it references exists, that pages carry no inline scripts (which the MV3 CSP blocks), that every JavaScript file compiles, and that code using `chrome.action` finds an `action` key in its manifest. It needs Node 22 or later.
+A dependency-free script checks every folder: that each `manifest.json` parses and declares MV3, that every file it references exists, that pages carry no inline scripts (which the MV3 CSP blocks), that every JavaScript file compiles, and that the APIs the code uses find the permission or manifest key they need. It needs Node 22 or later.
 
 ```bash
 npm run validate
 ```
 
-It runs on every push and pull request through GitHub Actions, together with a CodeQL analysis. Dependabot proposes updates to the workflow actions once a month.
+Two more commands test the validator itself and load every example in a headless Chrome, failing if a page or a service worker throws an error. The second one needs Chrome installed; set `CHROME_PATH` if it is not found.
+
+```bash
+npm test
+npm run test:browser
+```
+
+All three run on every push and pull request through GitHub Actions, together with a CodeQL analysis. Dependabot proposes updates to the workflow actions once a month; patch and minor ones are merged automatically once every check passes.
 
 ## License
 
